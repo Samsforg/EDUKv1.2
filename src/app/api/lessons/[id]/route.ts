@@ -2,7 +2,7 @@ import { guardApi } from "@/lib/api-guard";
 import { NextRequest, NextResponse } from "next/server";
 import { queryOne, query } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
-import { getFicheQuota } from "@/lib/quotas";
+import { getFicheQuota, isPremiumUser } from "@/lib/quotas";
 import { getPremiumPlans } from "@/lib/plans";
 
 async function GETHandler(
@@ -25,17 +25,37 @@ async function GETHandler(
     subject_name: string;
     subject_icon: string;
     subject_color: string;
+    is_premium: number;
+    access_mode: string;
   }>(
     `SELECT l.id, l.title, l.summary, l.content, l.position,
             c.id AS chapter_id, c.title AS chapter_title,
-            s.id AS subject_id, s.name AS subject_name, s.icon AS subject_icon, s.color AS subject_color
-     FROM lessons l
-     JOIN chapters c ON c.id = l.chapter_id
-     JOIN subjects s ON s.id = c.subject_id
-     WHERE l.id = ? AND l.status = 'approved' AND c.status = 'approved'`,
+            s.id AS subject_id, s.name AS subject_name, s.icon AS subject_icon, 
+            s.color AS subject_color, l.is_premium, l.access_mode
+      FROM lessons l
+      JOIN chapters c ON c.id = l.chapter_id
+      JOIN subjects s ON s.id = c.subject_id
+      WHERE l.id = ? AND l.status = 'approved' AND c.status = 'approved'`,
     Number(id),
   );
   if (!lesson) return NextResponse.json({ error: "Fiche introuvable" }, { status: 404 });
+
+  // Protection accès premium
+  if (lesson.is_premium === 1 && !(await isPremiumUser(user.id))) {
+    const plans = await getPremiumPlans().catch(() => []);
+    const reussite = plans.find((p) => p.price_cents > 0 && p.interval === "month");
+    return NextResponse.json(
+      {
+        error: "premium_required",
+        lessonId: lesson.id,
+        title: lesson.title,
+        plan: reussite
+          ? { id: reussite.id, name: reussite.name, price_cents: reussite.price_cents, interval: reussite.interval }
+          : null,
+      },
+      { status: 402 },
+    );
+  }
 
   const fq = await getFicheQuota(user.id);
   if (!fq.isPremium && fq.limit !== null && fq.used >= fq.limit) {
