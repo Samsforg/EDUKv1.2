@@ -3,10 +3,6 @@
     "src/app/**/*.ts": {
       "maxDuration": 30,
       "memory": 512
-    },
-    "src/lib/**/*.ts": {
-      "maxDuration": 30,
-      "memory": 512
     }
   },
   
