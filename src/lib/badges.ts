@@ -110,6 +110,7 @@ export async function computeContext(userId: number): Promise<BadgeContext >{
     perfectCount,
     examCount,
     lessonCount,
+    freeLessonCount,
     postCount,
     replyCount,
     savedCount,
