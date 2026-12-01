@@ -131,7 +131,10 @@ export default function FichesPage() {
                           </span>
                           <span className="flex-1 font-body-sm text-on-surface truncate">{l.title}</span>
                           {l.is_premium && (
-                            <span className="material-symbols-outlined text-sm text-amber-500" title="Contenu premium">workspace_premium</span>
+                            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 border border-amber-200/50 flex items-center gap-1" title="Contenu premium">
+                              <span className="material-symbols-outlined text-[10px]">lock</span>
+                              Premium
+                            </span>
                           )}
                           <span className={`material-symbols-outlined text-lg ${l.saved ? "text-primary" : "text-outline-variant"}`}>
                             {l.saved ? "bookmark" : "bookmark_border"}
