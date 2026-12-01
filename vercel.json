@@ -1,4 +1,23 @@
 {
+  "functions": {
+    "src/app/**/*.ts": {
+      "maxDuration": 30,
+      "memory": 512
+    },
+    "src/lib/**/*.ts": {
+      "maxDuration": 30,
+      "memory": 512
+    }
+  },
+  "builds": [
+    {
+      "src": "package.json",
+      "use": "@vercel/node",
+      "config": {
+        "includeFiles": ["src/lib/**/*.ts"]
+      }
+    }
+  ],
   "crons": [
     {
       "path": "/api/cron/backup",

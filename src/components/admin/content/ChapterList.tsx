@@ -422,14 +422,24 @@ export function ChapterList({ subjectId, initialChapters, grades }: { subjectId:
                 <div className="bg-surface-container/40 divide-y divide-outline-variant/60">
                   {c.lessons.map((l) => (
                     <div key={l.id} className="flex items-center gap-3 px-4 py-2.5 pl-12 hover:bg-surface-container transition-colors">
-                      <span className="material-symbols-outlined text-sm text-on-surface-variant">{l.is_premium === 1 ? "workspace_premium" : "article"}</span>
+                      <div className="flex items-center gap-2">
+                        <span className="material-symbols-outlined text-sm">
+                          {l.access_mode === "premium" ? "workspace_premium" : l.access_mode === "free" ? "local_play" : "auto_play"}
+                        </span>
+                        {l.access_mode !== "auto" && (
+                          <span className={`px-2 py-0.5 text-xs font-semibold rounded-full ${l.access_mode === "premium" ? "bg-error-container text-on-error-container" : "bg-success-container text-on-success-container"}`}>
+                            {l.access_mode === "premium" ? "Premium" : "Gratuit"}
+                          </span>
+                        )}
+                      </div>
                       <div className="min-w-0 flex-1">
                         <p className="text-sm font-medium text-on-surface truncate flex items-center gap-2">
                           {l.title}
                           <StatusBadge status={l.status} />
                         </p>
                         <p className="text-xs text-on-surface-variant truncate">
-                          {l.duration_min} min • niveau {l.difficulty} • {l.position}{l.is_premium === 1 ? " • premium" : ""} • {l.exercises.length} exercice{l.exercises.length > 1 ? "s" : ""}
+                          {l.duration_min} min • niveau {l.difficulty} • {l.position}
+                          {l.exercises.length > 0 && ` • ${l.exercises.length} ex${l.exercises.length > 1 ? "s" : ""}`}
                         </p>
                       </div>
                       {l.status !== "approved" && <ApproveButton kind="lesson" id={l.id} />}
