@@ -216,6 +216,7 @@ export async function getChapters(subjectId: number): Promise<AdminChapter[]> {
     duration_min: number;
     difficulty: number;
     is_premium: number;
+    access_mode: string;
     position: number;
     status: string;
   }>(
