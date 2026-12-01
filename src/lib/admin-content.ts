@@ -37,6 +37,7 @@ export interface AdminLesson {
   duration_min: number;
   difficulty: number;
   is_premium: number;
+  access_mode: string;
   position: number;
   status: string;
   exercises: AdminExercise[];
@@ -218,7 +219,7 @@ export async function getChapters(subjectId: number): Promise<AdminChapter[]> {
     position: number;
     status: string;
   }>(
-    `SELECT l.id, l.chapter_id, l.title, l.summary, l.content_md, l.video_url, l.duration_min, l.difficulty, l.is_premium, l.position, l.status
+    `SELECT l.id, l.chapter_id, l.title, l.summary, l.content_md, l.video_url, l.duration_min, l.difficulty, l.is_premium, l.access_mode, l.position, l.status
      FROM lessons l JOIN chapters c ON c.id = l.chapter_id
      WHERE c.subject_id = ? ORDER BY l.position, l.id`,
     subjectId,
@@ -246,6 +247,7 @@ export async function getChapters(subjectId: number): Promise<AdminChapter[]> {
       duration_min: l.duration_min,
       difficulty: l.difficulty,
       is_premium: l.is_premium,
+      access_mode: l.access_mode,
       position: l.position,
       status: l.status,
       exercises: byLesson.get(l.id) ?? [],
