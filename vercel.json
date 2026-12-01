@@ -9,15 +9,7 @@
       "memory": 512
     }
   },
-  "builds": [
-    {
-      "src": "package.json",
-      "use": "@vercel/node",
-      "config": {
-        "includeFiles": ["src/lib/**/*.ts"]
-      }
-    }
-  ],
+  
   "crons": [
     {
       "path": "/api/cron/backup",
