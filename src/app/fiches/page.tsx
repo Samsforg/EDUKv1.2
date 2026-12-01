@@ -130,7 +130,12 @@ export default function FichesPage() {
                             <span className="material-symbols-outlined text-sm">{l.read ? "check" : "radio_button_unchecked"}</span>
                           </span>
                           <span className="flex-1 font-body-sm text-on-surface truncate">{l.title}</span>
-                          {l.is_premium && (
+                          {l.isPreview ? (
+                            <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-700 border border-emerald-200/50 flex items-center gap-1" title="Aperçu gratuit">
+                              <span className="material-symbols-outlined text-[10px]">preview</span>
+                              Aperçu
+                            </span>
+                          ) : l.is_premium && (
                             <span className="px-2 py-0.5 rounded-full text-xs font-semibold bg-amber-500/10 text-amber-700 border border-amber-200/50 flex items-center gap-1" title="Contenu premium">
                               <span className="material-symbols-outlined text-[10px]">lock</span>
                               Premium

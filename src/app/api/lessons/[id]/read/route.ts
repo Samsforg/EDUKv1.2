@@ -14,14 +14,17 @@ async function POSTHandler(
 
   const { id } = await params;
   const lessonId = Number(id);
-  const exists = await queryOne<{ id: number; is_premium: number }>(
-    "SELECT l.id, l.is_premium FROM lessons l JOIN chapters c ON c.id = l.chapter_id WHERE l.id = ? AND l.status = 'approved' AND c.status = 'approved'",
+  const exists = await queryOne<{ id: number; is_premium: number; position: number }>(
+    "SELECT l.id, l.is_premium, l.position FROM lessons l JOIN chapters c ON c.id = l.chapter_id WHERE l.id = ? AND l.status = 'approved' AND c.status = 'approved'",
     lessonId,
   );
   if (!exists) return NextResponse.json({ error: "Fiche introuvable" }, { status: 404 });
 
-  // Protection accès premium
-  if (exists.is_premium === 1 && !(await isPremiumUser(user.id))) {
+  // Un aperçu gratuit des 3 premières leçons premium de chaque chapitre est autorisé
+  const isPreview = exists.is_premium === 1 && exists.position <= 3;
+
+  // Protection accès premium (sauf aperçu gratuit)
+  if (exists.is_premium === 1 && !isPreview && !(await isPremiumUser(user.id))) {
     return NextResponse.json({ error: "premium_required" }, { status: 402 });
   }
 

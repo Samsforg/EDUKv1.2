@@ -75,6 +75,8 @@ async function GETHandler() {
       is_premium: r.is_premium === 1,
       saved: r.saved > 0,
       read: r.read > 0,
+      position: r.position,
+      isPreview: r.is_premium === 1 && r.position <= 3,
     });
   }
 
