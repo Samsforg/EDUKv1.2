@@ -77,6 +77,7 @@ export interface BadgeContext {
   perfectCount: number;
   examCount: number;
   lessonCount: number;
+  freeLessonCount: number;
   postCount: number;
   replyCount: number;
   savedCount: number;
@@ -94,6 +95,10 @@ export async function computeContext(userId: number): Promise<BadgeContext >{
   ))!.c;
   const examCount = (await queryOne<{ c: number }>("SELECT COUNT(*) AS c FROM exam_attempts WHERE user_id = ?", userId))!.c;
   const lessonCount = (await queryOne<{ c: number }>("SELECT COUNT(*) AS c FROM lesson_reads WHERE user_id = ?", userId))!.c;
+  const freeLessonCount = (await queryOne<{ c: number }>(
+    "SELECT COUNT(DISTINCT lr.lesson_id) AS c FROM lesson_reads lr JOIN lessons l ON l.id = lr.lesson_id WHERE lr.user_id = ? AND l.is_premium = 0",
+    userId,
+  ))!.c;
   const postCount = (await queryOne<{ c: number }>("SELECT COUNT(*) AS c FROM forum_posts WHERE user_id = ?", userId))!.c;
   const replyCount = (await queryOne<{ c: number }>("SELECT COUNT(*) AS c FROM forum_replies WHERE user_id = ?", userId))!.c;
   const savedCount = (await queryOne<{ c: number }>(
@@ -133,6 +138,9 @@ function measure(code: string, ctx: BadgeContext): number {
     case "exam_3":
       return ctx.examCount;
     case "first_lesson":
+      return ctx.lessonCount;
+    case "curious_5":
+      return ctx.freeLessonCount;
     case "lesson_10":
     case "lesson_25":
       return ctx.lessonCount;
