@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import PageHeader from "@/components/PageHeader";
-import { useParams } from "next/navigation";
+import { useParams, useRouter } from "next/navigation";
 import SimpleMarkdown from "@/components/SimpleMarkdown";
 import LessonComments from "@/components/LessonComments";
 import { PremiumUpsell } from "@/components/PremiumUpsell";
@@ -54,6 +54,7 @@ export default function LessonReader() {
   const [decouvertePrice, setDecouvertePrice] = useState(0);
   const [userRole, setUserRole] = useState<string | undefined>(undefined);
   const [fullScreen, setFullScreen] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
@@ -62,6 +63,44 @@ export default function LessonReader() {
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [fullScreen]);
+
+  useEffect(() => {
+    let startX = 0;
+    let startY = 0;
+    let endX = 0;
+    let endY = 0;
+
+    const handleTouchStart = (e: TouchEvent) => {
+      startX = e.changedTouches[0].screenX;
+      startY = e.changedTouches[0].screenY;
+    };
+
+    const handleTouchEnd = (e: TouchEvent) => {
+      endX = e.changedTouches[0].screenX;
+      endY = e.changedTouches[0].screenY;
+      const diffX = endX - startX;
+      const diffY = endY - startY;
+      // Seuil de 50px horizontal, et swipe principalement horizontal
+      if (Math.abs(diffX) > 50 && Math.abs(diffX) > Math.abs(diffY)) {
+        if (diffX < 0 && next) {
+          // Swipe gauche → leçon suivante
+          trackEvent(EVENTS.ficheSwiped, { fiche_id: String(next.id), direction: "next" });
+          router.push(`/fiches/${next.id}`);
+        } else if (diffX > 0 && prev) {
+          // Swipe droite → leçon précédente
+          trackEvent(EVENTS.ficheSwiped, { fiche_id: String(prev.id), direction: "prev" });
+          router.push(`/fiches/${prev.id}`);
+        }
+      }
+    };
+
+    window.addEventListener("touchstart", handleTouchStart, { passive: true });
+    window.addEventListener("touchend", handleTouchEnd, { passive: true });
+    return () => {
+      window.removeEventListener("touchstart", handleTouchStart);
+      window.removeEventListener("touchend", handleTouchEnd);
+    };
+  }, [prev, next, router]);
 
   useEffect(() => {
     fetch("/api/auth/me")

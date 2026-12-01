@@ -39,6 +39,7 @@ export const EVENTS = {
   ficheRead: "fiche_read",
   ficheSaved: "fiche_saved",
   ficheUnsaved: "fiche_unsaved",
+  ficheSwiped: "fiche_swiped",
   referralCodeCopied: "referral_code_copied",
   referralLinkShared: "referral_link_shared",
   pricingVariantViewed: "pricing_variant_viewed",
