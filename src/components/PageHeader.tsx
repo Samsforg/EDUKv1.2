@@ -8,6 +8,7 @@ interface PageHeaderProps {
   backHref?: string;
   right?: React.ReactNode;
   backLabel?: string;
+  quota?: { used: number; limit: number | null; isPremium: boolean };
 }
 
 export default function PageHeader({
@@ -32,6 +33,12 @@ export default function PageHeader({
           <h1 className="font-title-md text-title-md font-bold text-primary truncate">{title}</h1>
           {subtitle && (
             <p className="font-label-xs text-label-xs text-on-surface-variant truncate">{subtitle}</p>
+          )}
+          {quota && !quota.isPremium && quota.limit !== null && (
+            <p className="font-label-xs text-label-xs text-on-surface-variant truncate">
+              {quota.used}/{quota.limit} leçons ce mois-ci
+              {quota.used >= quota.limit && " — Limite atteinte"}
+            </p>
           )}
         </div>
       </div>

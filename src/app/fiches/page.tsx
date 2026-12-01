@@ -30,6 +30,7 @@ export default function FichesPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<Record<number, boolean>>({});
+  const [quota, setQuota] = useState<{ used: number; limit: number | null; isPremium: boolean } | null>(null);
 
   useEffect(() => {
     const targetChapter = Number(new URLSearchParams(window.location.search).get("chapitre"));
@@ -38,6 +39,7 @@ export default function FichesPage() {
       .then((d) => {
         if (d.subjects) {
           setSubjects(d.subjects);
+          setQuota(d.quota ?? null);
           const initial: Record<number, boolean> = {};
           d.subjects.forEach((s: Subject) => {
             const contains = targetChapter > 0 && s.chapters.some((c) => c.id === targetChapter);
@@ -66,6 +68,7 @@ export default function FichesPage() {
       <PageHeader
         title="Fiches de cours"
         subtitle={`${totalRead}/${totalLessons} fiches lues`}
+        quota={quota}
         right={
           <Link href="/ma-bibliotheque" className="w-10 h-10 flex items-center justify-center rounded-full text-primary hover:bg-primary-container/15 active:scale-95 duration-100" aria-label="Ma bibliothèque">
             <span className="material-symbols-outlined">collections_bookmark</span>

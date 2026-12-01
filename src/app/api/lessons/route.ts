@@ -1,11 +1,28 @@
 import { guardApi } from "@/lib/api-guard";
 import { NextResponse } from "next/server";
-import { query } from "@/lib/db";
+import { query, queryOne } from "@/lib/db";
 import { getCurrentUser } from "@/lib/session";
+import { FICHE_MONTHLY_LIMIT } from "@/lib/quotas";
 
 async function GETHandler() {
   const user = await getCurrentUser();
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
+
+  // Récupération du quota uniquement pour les non-premium (un seul appel DB)
+  let fq: { used: number; limit: number | null; isPremium: boolean } | null = null;
+  const subCheck = await queryOne<{ c: number }>(
+    "SELECT COUNT(*) AS c FROM subscriptions WHERE user_id = ? AND status IN ('active','trial')",
+    user.id,
+  );
+  const isPremium = subCheck?.c > 0;
+  if (!isPremium) {
+    fq = await queryOne<{ used: number; limit: number | null; isPremium: boolean }>(
+      `SELECT COUNT(*) AS used, ${FICHE_MONTHLY_LIMIT} AS limit, 0 AS isPremium
+       FROM lesson_reads WHERE user_id = ? AND read_at >= ?`,
+      user.id,
+      new Date(new Date().getFullYear(), new Date().getMonth(), 1).toISOString().slice(0, 10),
+    );
+  }
 
   const rows = await query<{
     subject_id: number;
@@ -66,6 +83,7 @@ async function GETHandler() {
       ...s,
       chapters: Object.values(s.chapters),
     })),
+    quota: fq ? { used: fq.used, limit: fq.limit, isPremium: false } : { isPremium: true },
   });
 }
 
