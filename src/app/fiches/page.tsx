@@ -31,7 +31,7 @@ export default function FichesPage() {
   const [subjects, setSubjects] = useState<Subject[]>([]);
   const [loading, setLoading] = useState(true);
   const [open, setOpen] = useState<Record<number, boolean>>({});
-  const [quota, setQuota] = useState<{ used: number; limit: number | null; isPremium: boolean } | null>(null);
+  const [quota, setQuota] = useState<{ used: number; limit: number | null; isPremium: boolean } | undefined>(undefined);
 
   useEffect(() => {
     const targetChapter = Number(new URLSearchParams(window.location.search).get("chapitre"));
