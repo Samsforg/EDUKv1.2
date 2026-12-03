@@ -9,7 +9,7 @@ async function GETHandler() {
   if (!user) return NextResponse.json({ error: "Non connecté" }, { status: 401 });
 
   // Récupération du quota uniquement pour les non-premium (un seul appel DB)
-  let fq: { used: number; limit: number | null; isPremium: boolean } | null = null;
+  let fq: { used: number; limit: number | null; isPremium: boolean } | null | undefined = null;
   const subCheck = await queryOne<{ c: number }>(
     "SELECT COUNT(*) AS c FROM subscriptions WHERE user_id = ? AND status IN ('active','trial')",
     user.id,
