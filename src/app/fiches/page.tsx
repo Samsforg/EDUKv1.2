@@ -10,6 +10,7 @@ interface LessonItem {
   is_premium: boolean;
   saved: boolean;
   read: boolean;
+  isPreview?: boolean;
 }
 
 interface Chapter {
@@ -39,7 +40,7 @@ export default function FichesPage() {
       .then((d) => {
         if (d.subjects) {
           setSubjects(d.subjects);
-          setQuota(d.quota ?? undefined);
+          setQuota(d.quota ?? null);
           const initial: Record<number, boolean> = {};
           d.subjects.forEach((s: Subject) => {
             const contains = targetChapter > 0 && s.chapters.some((c) => c.id === targetChapter);

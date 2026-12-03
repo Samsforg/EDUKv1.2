@@ -17,6 +17,7 @@ export default function PageHeader({
   backHref = "/accueil-edukora",
   right,
   backLabel = "Retour",
+  quota,
 }: PageHeaderProps) {
   return (
     <header className="bg-surface border-b border-outline-variant sticky top-0 z-50 flex items-center justify-between px-margin-mobile md:px-margin-desktop h-16">

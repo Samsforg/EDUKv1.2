@@ -37,6 +37,7 @@ async function GETHandler() {
     is_premium: number;
     saved: number;
     read: number;
+    position: number;
   }>(
     `SELECT s.id AS subject_id, s.name AS subject_name, s.icon, s.color,
             c.id AS chapter_id, c.title AS chapter_title, c.position AS chapter_pos,
